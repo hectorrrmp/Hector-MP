@@ -65,6 +65,12 @@ public class OrderController {
                 createOrder();
             }
         });
+        view.getDeleteButton().addActionListener(new ActionListener() {
+           @Override
+           public void actionPerformed(ActionEvent e) {
+               deleteOrder();
+           }
+        });
     }
 
     private void searchOrder() {
@@ -200,6 +206,36 @@ public class OrderController {
         );
     }
     }
+    private void deleteOrder() {
+        String id = view.getSearchId();
+
+        Order orderToDelete = null;
+
+        for (Order order : orders) {
+
+            if (order.getIdPedido().equals(id)) {
+
+                orderToDelete = order;
+                break;
+            }
+        }
+        if (orderToDelete == null) {
+            JOptionPane.showMessageDialog(view,"Order not found");
+            return;
+        }
+            int result = JOptionPane.showConfirmDialog(view,"Delete order " + id + "?","Confirm delete",JOptionPane.YES_NO_OPTION);
+
+        if (result != JOptionPane.YES_OPTION) {
+            return;
+        }
+        orders.remove(orderToDelete);
+
+        saveOrders();
+
+        view.loadOrders(orders);
+
+        JOptionPane.showMessageDialog(view,"Order deleted successfully");
+    }
     private void saveOrders() {
 
         ObjectMapper mapper = new ObjectMapper();
@@ -217,5 +253,4 @@ public class OrderController {
         }
     }
 }
-//
 

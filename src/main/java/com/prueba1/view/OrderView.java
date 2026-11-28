@@ -13,6 +13,7 @@ public class OrderView extends JFrame {
     private JTextField searchField = new JTextField(10);
     private JButton searchButton = new JButton("Search");
     private JButton createButton = new JButton("Create Order"); //Boton para crear pedido
+    private JButton deleteButton = new JButton("Delete Order"); //boton para eliminar un pedido
 
     private JTextArea resultArea = new JTextArea(10, 40);
     private JTextArea ordersArea = new JTextArea(8, 15); //es para tener una lista de los pedidos
@@ -41,8 +42,9 @@ public class OrderView extends JFrame {
 
         add(new JLabel("Order ID:"));
         add(searchField);
-        add(createButton);
         add(searchButton);
+        add(createButton);
+        add(deleteButton);
         add(new JScrollPane(resultArea));
        
         pack();
@@ -63,6 +65,9 @@ public class OrderView extends JFrame {
     public JButton getCreateButton() {
     return createButton;
     }  
+    public JButton getDeleteButton() {
+    return deleteButton;
+    }
 
     public void displayOrder(Order order, double rate, String rateDate) {      //añado otro argumento al metodo displayOrder para que reciba el tipo de cambio y la fecha del tipo de cambio
         //Display order details in resultArea
