@@ -114,6 +114,41 @@ public class OrderView extends JFrame {
     }
 
     ordersArea.setText(text.toString());
+    }
+    public JPanel createOrderPanel(
+        JTextField idField,
+        JTextField nameField,
+        JTextField quantityField,
+        JTextField priceField,
+        JTextField discountField) {
+
+    JPanel panel = new JPanel(new GridLayout(0, 2));
+
+    panel.add(new JLabel("Order ID:"));
+    panel.add(idField);
+
+    panel.add(new JLabel("Article Name:"));
+    panel.add(nameField);
+
+    panel.add(new JLabel("Quantity:"));
+    panel.add(quantityField);
+
+    panel.add(new JLabel("Unit Price:"));
+    panel.add(priceField);
+
+    panel.add(new JLabel("Discount (%):"));
+    panel.add(discountField);
+
+    return panel;
+   }
+   public int showCreateOrderDialog(JPanel panel) {
+
+    return JOptionPane.showConfirmDialog(
+            this,
+            panel,
+            "Create Order",
+            JOptionPane.OK_CANCEL_OPTION
+    );
 }
 }
 

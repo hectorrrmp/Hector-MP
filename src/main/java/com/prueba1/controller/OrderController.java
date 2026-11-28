@@ -7,11 +7,15 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JTextField;
+
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.prueba1.Main;
+import com.prueba1.model.Article;
 import com.prueba1.model.Order;
 import com.prueba1.Searcher;
 import com.prueba1.view.OrderView;
@@ -24,6 +28,9 @@ import com.prueba1.service.ExchangeRateService.ExchangeRate;     //se usa para o
 
 import java.io.File;
 import com.fasterxml.jackson.databind.ObjectMapper;
+
+
+
 
 public class OrderController {
 
@@ -110,34 +117,103 @@ public class OrderController {
 
 
     private void createOrder() {
-        String id = JOptionPane.showInputDialog(view, "Enter Order ID:" );
 
-        for (Order order : orders) {
+    JTextField idField = new JTextField();
+    JTextField nameField = new JTextField();
+    JTextField quantityField = new JTextField();
+    JTextField priceField = new JTextField();
+    JTextField discountField = new JTextField();
 
-            if (order.getIdPedido().equals(id)) {
+    JPanel panel = view.createOrderPanel(
+        idField,
+        nameField,
+        quantityField,
+        priceField,
+        discountField
+    );
+    int result = view.showCreateOrderDialog(panel);
 
-                JOptionPane.showMessageDialog(view,"Order ID already exists");
-                return;
-            }
-        }
-        Order newOrder = new Order(id,new ArrayList<>());
-        orders.add(newOrder);
-
-            saveOrders();
-            view.loadOrders(orders);
-
-            JOptionPane.showMessageDialog(view,"Order created successfully");
+    if (result != JOptionPane.OK_OPTION) {
+        return;
     }
-    private void saveOrders() {  //coge la lista de pedidos que está en memoria y la escribe en orders.json
-                                   
-    ObjectMapper mapper = new ObjectMapper();
+
+    String id = idField.getText();
+
+    for (Order order : orders) {
+
+        if (order.getIdPedido().equals(id)) {
+
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Order ID already exists"
+            );
+
+            return;
+        }
+    }
 
     try {
 
-        mapper.writerWithDefaultPrettyPrinter()
-                .writeValue(new File("src/main/resources/orders.json"),orders );
-    } catch (Exception e) {
-        e.printStackTrace();
+        String articleName = nameField.getText();
+
+        int quantity =
+                Integer.parseInt(quantityField.getText());
+
+        double unitPrice =
+                Double.parseDouble(priceField.getText());
+
+        double discount =
+                Double.parseDouble(discountField.getText());
+
+        Article article = new Article(
+                articleName,
+                quantity,
+                unitPrice,
+                discount
+        );
+
+        List<Article> articles = new ArrayList<>();
+
+        articles.add(article);
+
+        Order newOrder = new Order(
+                id,
+                articles
+        );
+
+        orders.add(newOrder);
+
+        saveOrders();
+
+        view.loadOrders(orders);
+
+        JOptionPane.showMessageDialog(
+                view,
+                "Order created successfully"
+        );
+
+    } catch (NumberFormatException e) {
+
+        JOptionPane.showMessageDialog(
+                view,
+                "Quantity, Price and Discount must be numeric values"
+        );
     }
-}
+    }
+    private void saveOrders() {
+
+        ObjectMapper mapper = new ObjectMapper();
+
+        try {
+
+            mapper.writerWithDefaultPrettyPrinter()
+                .writeValue(
+                    new File("src/main/resources/orders.json"),
+                    orders
+                );
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
 }
