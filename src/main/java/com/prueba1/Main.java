@@ -27,19 +27,13 @@ public class Main {
         int result = calculator.multiply(2,3);
         System.out.println("Result of multiplication: "+ result);
         
-
-
         ObjectMapper objectMapper = new ObjectMapper();
 
-        InputStream inputStream =
-                Main.class.getClassLoader().getResourceAsStream("orders.json");
+        InputStream inputStream =Main.class.getClassLoader().getResourceAsStream("orders.json");
 
         List<Order> orders = null;
         try {
-            orders = objectMapper.readValue(
-                    inputStream,
-                    new TypeReference<List<Order>>() {}
-            );
+            orders = objectMapper.readValue(inputStream,new TypeReference<List<Order>>() {});
             for (Order order : orders) {
                log.info("Loaded order: " + order.getIdPedido());
         }
@@ -49,9 +43,7 @@ public class Main {
         }
          OrderView view = new OrderView();
             view.loadOrders(orders);
-            
             new OrderController(view, orders);
-      
     }
     
     

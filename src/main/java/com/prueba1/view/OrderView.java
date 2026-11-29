@@ -14,6 +14,7 @@ public class OrderView extends JFrame {
     private JButton searchButton = new JButton("Search");
     private JButton createButton = new JButton("Create Order"); //Boton para crear pedido
     private JButton deleteButton = new JButton("Delete Order"); //boton para eliminar un pedido
+    private JButton editButton = new JButton("Edit Order");  //Boton para editar un pedido
 
     private JTextArea resultArea = new JTextArea(10, 40);
     private JTextArea ordersArea = new JTextArea(8, 15); //es para tener una lista de los pedidos
@@ -28,7 +29,6 @@ public class OrderView extends JFrame {
             ImageIcon icon = new ImageIcon(iconURL);
             setIconImage(icon.getImage());
     }
-     
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLayout(new FlowLayout());
 
@@ -43,6 +43,7 @@ public class OrderView extends JFrame {
         add(new JLabel("Order ID:"));
         add(searchField);
         add(searchButton);
+        add(editButton);
         add(createButton);
         add(deleteButton);
         add(new JScrollPane(resultArea));
@@ -60,13 +61,15 @@ public class OrderView extends JFrame {
     public JButton getSearchButton() {
         //...
         return searchButton;
-        
     }
     public JButton getCreateButton() {
     return createButton;
     }  
     public JButton getDeleteButton() {
     return deleteButton;
+    }
+    public JButton getEditButton() {
+    return editButton;
     }
 
     public void displayOrder(Order order, double rate, String rateDate) {      //añado otro argumento al metodo displayOrder para que reciba el tipo de cambio y la fecha del tipo de cambio
@@ -114,8 +117,7 @@ public class OrderView extends JFrame {
     StringBuilder text = new StringBuilder();
 
     for (Order order : orders) {
-        text.append(order.getIdPedido())
-            .append("\n");
+        text.append(order.getIdPedido()).append("\n");
     }
 
     ordersArea.setText(text.toString());
@@ -154,6 +156,57 @@ public class OrderView extends JFrame {
             "Create Order",
             JOptionPane.OK_CANCEL_OPTION
     );
-}
+    }
+    public String selectArticle(String[] articleNames) {
+    return (String) JOptionPane.showInputDialog(
+            this,
+            "Select an article",
+            "Edit Order",
+            JOptionPane.QUESTION_MESSAGE,
+            null,
+            articleNames,
+            articleNames[0]
+    );
+    }
+    public boolean askModifyQuantity(int currentQuantity) {
+
+        Object[] options = { "Modify","Not modify" };
+
+        int result = JOptionPane.showOptionDialog(
+                this,
+                "Current quantity: " + currentQuantity,
+                "Quantity",
+                JOptionPane.DEFAULT_OPTION,
+                JOptionPane.QUESTION_MESSAGE,
+                null,
+                options,
+                options[0]
+        );
+        return result == 0;
+    }
+    public boolean askModifyDiscount(double currentDiscount) {
+
+    Object[] options = {"Modify", "Not modify" };
+
+    int result = JOptionPane.showOptionDialog(
+            this,
+            "Current discount: " + currentDiscount,
+            "Discount",
+            JOptionPane.DEFAULT_OPTION,
+            JOptionPane.QUESTION_MESSAGE,
+            null,
+            options,
+            options[0]
+    );
+    return result == 0;
+    }
+    public String askNewQuantity(int currentQuantity) {
+
+    return JOptionPane.showInputDialog( this, "New quantity:",currentQuantity);
+   }
+   public String askNewDiscount(double currentDiscount) {
+
+    return JOptionPane.showInputDialog(this,"New discount:", currentDiscount );
+    }
 }
 

@@ -71,6 +71,13 @@ public class OrderController {
                deleteOrder();
            }
         });
+
+        view.getEditButton().addActionListener(new ActionListener() {
+        @Override
+        public void actionPerformed(ActionEvent e) {
+               editOrder();
+          }
+        });
     }
 
     private void searchOrder() {
@@ -99,7 +106,6 @@ public class OrderController {
                                     exchangeRate.rate(),
                                     exchangeRate.date().toString()
                             );
-
                         } catch (InterruptedException e) {             //controla si se interrumpe la consulta. si ocurre salta el log del tipo error
                             Thread.currentThread().interrupt();
                             log.error("Exchange rate request interrupted", e);
@@ -116,7 +122,6 @@ public class OrderController {
                 return;
             }
         }
-
         JOptionPane.showMessageDialog(view, "Order not found.");
     }
         //... display order if found, else display "Order not found."
@@ -149,11 +154,7 @@ public class OrderController {
 
         if (order.getIdPedido().equals(id)) {
 
-            JOptionPane.showMessageDialog(
-                    view,
-                    "Order ID already exists"
-            );
-
+            JOptionPane.showMessageDialog( view,"Order ID already exists");
             return;
         }
     }
@@ -171,21 +172,13 @@ public class OrderController {
         double discount =
                 Double.parseDouble(discountField.getText());
 
-        Article article = new Article(
-                articleName,
-                quantity,
-                unitPrice,
-                discount
-        );
+        Article article = new Article(articleName,quantity, unitPrice, discount);
 
         List<Article> articles = new ArrayList<>();
 
         articles.add(article);
 
-        Order newOrder = new Order(
-                id,
-                articles
-        );
+        Order newOrder = new Order(id,articles);
 
         orders.add(newOrder);
 
@@ -193,16 +186,11 @@ public class OrderController {
 
         view.loadOrders(orders);
 
-        JOptionPane.showMessageDialog(
-                view,
-                "Order created successfully"
-        );
+        JOptionPane.showMessageDialog(view, "Order created successfully" );
 
     } catch (NumberFormatException e) {
 
-        JOptionPane.showMessageDialog(
-                view,
-                "Quantity, Price and Discount must be numeric values"
+        JOptionPane.showMessageDialog(view,"Quantity, Price and Discount must be numeric values"
         );
     }
     }
@@ -236,18 +224,82 @@ public class OrderController {
 
         JOptionPane.showMessageDialog(view,"Order deleted successfully");
     }
-    private void saveOrders() {
+    private void editOrder() {
 
+    String id = view.getSearchId();
+
+    Order orderToEdit = null;
+
+    for (Order order : orders) {
+
+        if (order.getIdPedido().equals(id)) {
+
+            orderToEdit = order;
+            break;
+        }
+    }
+    if (orderToEdit == null) {
+
+        JOptionPane.showMessageDialog(view, "Order not found");
+        return;
+    }
+    String[] articleNames = orderToEdit.getArticles().stream().map(Article::getNombre) .toArray(String[]::new);
+
+    String selectedArticleName = view.selectArticle(articleNames);
+
+    if (selectedArticleName == null) {
+        return;
+    }
+
+    Article articleToEdit = null;
+
+    for (Article article : orderToEdit.getArticles()) {
+
+        if (article.getNombre().equals(selectedArticleName)) {
+
+            articleToEdit = article;
+            break;
+        }
+    }
+    if (articleToEdit == null) {
+        return;
+    }
+
+    try {
+        if (view.askModifyQuantity(articleToEdit.getCantidad())) {
+
+            String quantityString = view.askNewQuantity(articleToEdit.getCantidad() );
+
+            if (quantityString != null) {
+
+                int newQuantity = Integer.parseInt(quantityString);
+                articleToEdit.setCantidad(newQuantity);
+            }
+        }
+        if (view.askModifyDiscount(articleToEdit.getDescuento())) {
+
+            String discountString = view.askNewDiscount(articleToEdit.getDescuento());
+
+            if (discountString != null) {
+
+                double newDiscount = Double.parseDouble(discountString);
+                articleToEdit.setDescuento(newDiscount);
+            }
+        }
+        saveOrders();
+        JOptionPane.showMessageDialog(view,"Article updated successfully");
+
+    } catch (NumberFormatException e) {
+        JOptionPane.showMessageDialog(view, "Quantity and discount must be numeric values"
+        );
+    }
+}
+    private void saveOrders() {
         ObjectMapper mapper = new ObjectMapper();
 
         try {
-
             mapper.writerWithDefaultPrettyPrinter()
-                .writeValue(
-                    new File("src/main/resources/orders.json"),
-                    orders
-                );
-
+                .writeValue( new File("src/main/resources/orders.json"), orders);
         } catch (Exception e) {
             e.printStackTrace();
         }
