@@ -301,7 +301,7 @@ public class OrderController {
             mapper.writerWithDefaultPrettyPrinter()
                 .writeValue( new File("src/main/resources/orders.json"), orders);
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Error saving orders to JSON", e);
         }
     }
 }
